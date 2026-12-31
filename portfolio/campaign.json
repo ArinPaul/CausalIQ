@@ -1,0 +1,74 @@
+{
+  "digest": "6444792f81595fc3f23bb0218cfca8b58ea9d76da5d10e4fa6b54c828e9be352",
+  "id": "campaign",
+  "kind": "Randomized",
+  "metrics": {
+    "absolute_smd": {
+      "channel_Multichannel": 0.0031677617582569133,
+      "channel_Phone": 0.008474117114797234,
+      "channel_Web": 0.0105518736392633,
+      "history": 0.02015175394803853,
+      "history_segment_1) $0 - $100": 0.013010507786190681,
+      "history_segment_2) $100 - $200": 0.026169780929284285,
+      "history_segment_3) $200 - $350": 0.005917672158635367,
+      "history_segment_4) $350 - $500": 0.009487277912673474,
+      "history_segment_5) $500 - $750": 0.005580336351689992,
+      "history_segment_6) $750 - $1,000": 0.016463881139376142,
+      "history_segment_7) $1,000 +": 0.027258022351957224,
+      "mens": 0.002563971599642753,
+      "newbie": 0.009323445121955607,
+      "recency": 0.009269337461036276,
+      "womens": 0.009931752545613353,
+      "zip_code_Rural": 0.018063276519057373,
+      "zip_code_Surburban": 0.016749460986705822,
+      "zip_code_Urban": 0.003825007921147133
+    },
+    "allocation_p": {
+      "development": 0.8497709468271332,
+      "full_source": 0.9036929575604196
+    },
+    "baseline_assumed": 0.01,
+    "control_and_email_n": [
+      17090,
+      17055
+    ],
+    "decision": "Consider a follow-up pilot",
+    "detectable_lift": 0.0032436530301307043,
+    "events": [
+      101,
+      224
+    ],
+    "guardrail": "Unsubscribes unavailable. No rollout decision.",
+    "issues": [],
+    "minimum_lift": 0.003,
+    "missing_by_arm": [
+      {},
+      {}
+    ],
+    "primary": {
+      "difference": 0.0072240894816086535,
+      "high": 0.009323321506077202,
+      "low": 0.005182347253564536,
+      "method": "pooled z",
+      "p": 6.2387696530764154e-12
+    },
+    "required_per_arm": 19744,
+    "spend": {
+      "bootstrap_high": 1.1974593463622918,
+      "bootstrap_low": 0.546836483302138,
+      "difference": 0.8768863574100864,
+      "rank_p": 6.3073562798867344e-12,
+      "superiority": 0.5036113345475237,
+      "welch_high": 1.2065167286319578,
+      "welch_low": 0.5472559861882149,
+      "welch_p": 1.8594929361844345e-07
+    },
+    "visit_rates": [
+      0.10626097132826214,
+      0.18135444151275285
+    ]
+  },
+  "source": "artifacts/experiments/9a51d430d3880010da55c657400c71976d41539950cd521315d284b5ca0634bd/results.json",
+  "title": "Email conversion",
+  "warning": "Unsubscribe data is unavailable. Consider a follow-up pilot only."
+}

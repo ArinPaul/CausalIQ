@@ -1,0 +1,88 @@
+{
+  "digest": "5f69786220b1e1f73f52cfb9dc639d43f78d99616f41b3246c888d1c5124644a",
+  "id": "training",
+  "kind": "Observational",
+  "metrics": {
+    "balance": {
+      "age": {
+        "after": 0.005651204044321331,
+        "after_variance_ratio": 0.4611197151803042,
+        "before": -0.24190362292609974,
+        "before_variance_ratio": 0.4399954634350611
+      },
+      "educ": {
+        "after": -0.0488756271819949,
+        "after_variance_ratio": 0.6928975156640231,
+        "before": 0.04475508511087092,
+        "before_variance_ratio": 0.4958933714292116
+      },
+      "married": {
+        "after": -0.2108191671035297,
+        "after_variance_ratio": 0.7421875000000001,
+        "before": -0.7194919624729041,
+        "before_variance_ratio": 0.6158881473526766
+      },
+      "nodegree": {
+        "after": 0.18193859466129367,
+        "after_variance_ratio": 0.8873239436619725,
+        "before": 0.23504820466514978,
+        "before_variance_ratio": 0.8615698580979235
+      },
+      "race_black": {
+        "after": 0.044896479613754134,
+        "after_variance_ratio": 0.9574952561669824,
+        "before": 1.6677188107185188,
+        "before_variance_ratio": 0.8201414228874186
+      },
+      "race_hispan": {
+        "after": -0.028857267686097227,
+        "after_variance_ratio": 0.9254807692307697,
+        "before": -0.2769395965062944,
+        "before_variance_ratio": 0.4599131100637973
+      },
+      "race_white": {
+        "after": -0.02172874580390471,
+        "after_variance_ratio": 0.9571351058057525,
+        "before": -1.40573828715574,
+        "before_variance_ratio": 0.38988134062444846
+      },
+      "re74": {
+        "after": 0.002903053670176212,
+        "after_variance_ratio": 1.5463154182165346,
+        "before": -0.5957515910049516,
+        "before_variance_ratio": 0.5181284808561797
+      },
+      "re75": {
+        "after": -0.0024108349408306904,
+        "after_variance_ratio": 1.6019948702404017,
+        "before": -0.2870021087425335,
+        "before_variance_ratio": 0.956293045388952
+      }
+    },
+    "caliper": 0.28488550232890447,
+    "control_range": [
+      0.009080190202853847,
+      0.7891728145731408
+    ],
+    "controls": 429,
+    "flags": [
+      "married",
+      "nodegree"
+    ],
+    "full": {
+      "crude": -635.0262120374209,
+      "regression": 1647.5832524401897
+    },
+    "outside": 8,
+    "pairs": 116,
+    "retained": {
+      "crude": -645.8821526525207,
+      "matching": 1449.6495702586208,
+      "regression": 1121.7497331009
+    },
+    "treated": 185
+  },
+  "source": "artifacts/training/5f69786220b1e1f73f52cfb9dc639d43f78d99616f41b3246c888d1c5124644a/results.json",
+  "title": "Training and earnings",
+  "warning": "Two baseline imbalances remain. Treat earnings gaps as descriptive."
+}

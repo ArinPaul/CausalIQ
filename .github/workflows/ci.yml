@@ -1,0 +1,65 @@
+name: CausalIQ checks
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      POSTGRES_PASSWORD: ephemeral-ci-only
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_USER: causaliq
+          POSTGRES_DB: causaliq_test
+          POSTGRES_PASSWORD: ephemeral-ci-only
+        ports:
+          - 55433:5432
+        options: >-
+          --health-cmd "pg_isready -U causaliq -d causaliq_test"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install uv==0.14.0
+      - run: make setup check integration wheel
+      - run: make training-check
+      - run: make policy-check
+      - run: make dml-check
+      - run: make uplift-check
+      - run: make app-check
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: causaliq-wheel
+          path: dist/*.whl
+          if-no-files-found: error
+
+  package:
+    needs: verify
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: make release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: causaliq-linux-amd64
+          path: |
+            dist/causaliq.tar.gz
+            dist/SHA256SUMS
+          compression-level: 0
+          if-no-files-found: error
+      - if: always()
+        run: make down

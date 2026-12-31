@@ -1,0 +1,211 @@
+{
+  "digest": "5372d247b303b0b099226e162d17ec045d01a82cc27158e26c1a6e0648f72b0e",
+  "id": "policy",
+  "kind": "Panel",
+  "metrics": {
+    "events": {
+      "-1": {
+        "before_after": 0.0,
+        "cohorts": [
+          2004,
+          2006,
+          2007
+        ],
+        "comparison": 0.0,
+        "control_counties": 309,
+        "control_states": 16,
+        "counties": 191,
+        "did": 0.0,
+        "event": -1,
+        "high": null,
+        "low": null,
+        "se": null,
+        "states_per_cohort": [
+          1,
+          3,
+          9
+        ],
+        "treated_states": 13,
+        "weights": [
+          0.10471204188481675,
+          0.2094240837696335,
+          0.6858638743455497
+        ]
+      },
+      "-2": {
+        "before_after": -0.004651462934514299,
+        "cohorts": [
+          2006,
+          2007
+        ],
+        "comparison": -0.029110207905683267,
+        "control_counties": 309,
+        "control_states": 16,
+        "counties": 171,
+        "did": 0.02445874497116897,
+        "event": -2,
+        "high": null,
+        "low": null,
+        "se": null,
+        "states_per_cohort": [
+          3,
+          9
+        ],
+        "treated_states": 12,
+        "weights": [
+          0.23391812865497075,
+          0.7660818713450293
+        ]
+      },
+      "-3": {
+        "before_after": 0.0007496094645815764,
+        "cohorts": [
+          2006,
+          2007
+        ],
+        "comparison": -0.024272220132972623,
+        "control_counties": 309,
+        "control_states": 16,
+        "counties": 171,
+        "did": 0.0250218295975542,
+        "event": -3,
+        "high": null,
+        "low": null,
+        "se": null,
+        "states_per_cohort": [
+          3,
+          9
+        ],
+        "treated_states": 12,
+        "weights": [
+          0.23391812865497075,
+          0.7660818713450293
+        ]
+      },
+      "-4": {
+        "before_after": 0.019040097137680213,
+        "cohorts": [
+          2007
+        ],
+        "comparison": 0.015733740445168225,
+        "control_counties": 309,
+        "control_states": 16,
+        "counties": 131,
+        "did": 0.0033063566925119886,
+        "event": -4,
+        "high": null,
+        "low": null,
+        "se": null,
+        "states_per_cohort": [
+          9
+        ],
+        "treated_states": 9,
+        "weights": [
+          1.0
+        ]
+      },
+      "0": {
+        "before_after": -0.004100071845176559,
+        "cohorts": [
+          2004,
+          2006,
+          2007
+        ],
+        "comparison": 0.01583174494408322,
+        "control_counties": 309,
+        "control_states": 16,
+        "counties": 191,
+        "did": -0.01993181678925978,
+        "event": 0,
+        "high": null,
+        "low": null,
+        "se": null,
+        "states_per_cohort": [
+          1,
+          3,
+          9
+        ],
+        "treated_states": 13,
+        "weights": [
+          0.10471204188481675,
+          0.2094240837696335,
+          0.6858638743455497
+        ]
+      },
+      "1": {
+        "before_after": -0.030015158902410324,
+        "cohorts": [
+          2004,
+          2006
+        ],
+        "comparison": 0.02094220816278466,
+        "control_counties": 309,
+        "control_states": 16,
+        "counties": 60,
+        "did": -0.050957367065194985,
+        "event": 1,
+        "high": null,
+        "low": null,
+        "se": null,
+        "states_per_cohort": [
+          1,
+          3
+        ],
+        "treated_states": 4,
+        "weights": [
+          0.3333333333333333,
+          0.6666666666666666
+        ]
+      },
+      "2": {
+        "before_after": -0.15299247933457266,
+        "cohorts": [
+          2004
+        ],
+        "comparison": -0.015733740445168225,
+        "control_counties": 309,
+        "control_states": 16,
+        "counties": 20,
+        "did": -0.13725873888940443,
+        "event": 2,
+        "high": null,
+        "low": null,
+        "se": null,
+        "states_per_cohort": [
+          1
+        ],
+        "treated_states": 1,
+        "weights": [
+          1.0
+        ]
+      },
+      "3": {
+        "before_after": -0.09430884521414921,
+        "cohorts": [
+          2004
+        ],
+        "comparison": 0.006502517871256033,
+        "control_counties": 309,
+        "control_states": 16,
+        "counties": 20,
+        "did": -0.10081136308540525,
+        "event": 3,
+        "high": null,
+        "low": null,
+        "se": null,
+        "states_per_cohort": [
+          1
+        ],
+        "treated_states": 1,
+        "weights": [
+          1.0
+        ]
+      }
+    },
+    "placebo": -0.02445874497116897,
+    "twfe": -0.03654893667406721
+  },
+  "source": "artifacts/policy/5372d247b303b0b099226e162d17ec045d01a82cc27158e26c1a6e0648f72b0e/results.json",
+  "title": "Teen employment",
+  "warning": "Few treated states and a negative placebo limit causal interpretation."
+}

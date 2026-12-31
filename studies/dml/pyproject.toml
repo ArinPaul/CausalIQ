@@ -1,0 +1,11 @@
+[project]
+name = "causaliq-dml-study"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["causaliq", "scikit-learn>=1.10,<2", "mlflow>=3,<4", "threadpoolctl>=3"]
+
+[tool.uv.sources]
+causaliq = { path = "../..", editable = true }
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "mypy>=1.15,<2", "pandas-stubs>=3.1.2.261202"]

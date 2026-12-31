@@ -1,0 +1,20 @@
+.env
+.env.*
+!.env.example
+.tools/
+.venv*/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.*_cache/
+.coverage*
+dist/
+build/
+*.egg-info/
+data/
+artifacts/
+mlruns/
+.DS_Store
+
+# Personal application materials
+/career/

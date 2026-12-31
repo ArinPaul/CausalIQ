@@ -1,0 +1,70 @@
+x-postgres: &postgres
+  image: postgres:17-bookworm
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U causaliq -d $$POSTGRES_DB"]
+    interval: 2s
+    timeout: 3s
+    retries: 20
+
+services:
+  db:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: causaliq
+      POSTGRES_DB: causaliq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Create .env first}
+    ports: ["127.0.0.1:${DB_PORT:-55432}:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+
+  test-db:
+    <<: *postgres
+    profiles: ["test"]
+    environment:
+      POSTGRES_USER: causaliq
+      POSTGRES_DB: causaliq_test
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Create .env first}
+    ports: ["127.0.0.1:55433:5432"]
+    tmpfs: ["/var/lib/postgresql/data"]
+
+  init:
+    image: causaliq:local
+    profiles: [app]
+    command: ["sh", "-ec", "alembic upgrade head && python -m apps.catalog"]
+    environment:
+      CAUSALIQ_DB_HOST: db
+      CAUSALIQ_DB_PORT: "5432"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      READER_PASSWORD: ${READER_PASSWORD:-}
+
+  api:
+    image: causaliq:local
+    profiles: [app]
+    environment:
+      CAUSALIQ_DB_HOST: db
+      CAUSALIQ_DB_PORT: "5432"
+      READER_PASSWORD: ${READER_PASSWORD:-}
+    ports: ["127.0.0.1:${API_PORT:-18000}:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  dashboard:
+    image: causaliq:local
+    profiles: [app]
+    command: ["streamlit","run","apps/dashboard.py","--server.address=0.0.0.0","--server.headless=true","--browser.gatherUsageStats=false"]
+    environment:
+      API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports: ["127.0.0.1:${DASHBOARD_PORT:-18501}:8501"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health')"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pgdata:

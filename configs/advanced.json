@@ -1,0 +1,15 @@
+{
+  "protocol": "3B-v1",
+  "cohort_sha256": "5c4ba7d562a7842608996780bb5bdf12b6870a7abe3504a63cd1cf29e340ebc4",
+  "seed": 20263,
+  "trials": 1000,
+  "baseline": "history",
+  "priors": [[1, 1], [1, 99]],
+  "posterior_draws": 200000,
+  "cuped_correlations": [0.05, 0.8],
+  "per_look_per_arm": 1109,
+  "looks": 4,
+  "alpha": 0.05,
+  "family_size": 10,
+  "signals": 3
+}

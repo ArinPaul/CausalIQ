@@ -1,0 +1,11 @@
+[project]
+name = "causaliq-uplift-study"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["causaliq", "econml>=0.16,<1", "matplotlib>=3.9,<4", "scikit-learn>=1.5,<2", "threadpoolctl>=3"]
+
+[tool.uv.sources]
+causaliq = { path = "../..", editable = true }
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "mypy>=1.15,<2", "pandas-stubs>=3.1.2.261202"]
