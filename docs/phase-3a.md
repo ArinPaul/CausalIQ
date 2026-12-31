@@ -2,7 +2,7 @@
 
 ## Reproduce from the repository root
 
-After `make setup`, run `make hillstrom` once on a fresh checkout. The Mac already has the verified archive. Use `make report` for the public study and `make calibration` for the repeated-sampling benchmark. The console prints the report directory under ignored `artifacts/experiments/`. Each report includes Markdown and JSON with source hashes, cohort digest, assumptions and diagnostics. Run from the checkout because provenance uses the lockfile and [frozen plan](experiment-plan.md).
+After `make setup`, run `make hillstrom` once on a fresh checkout. Use `make report` for the public study and `make calibration` for the repeated-sampling benchmark. The console prints the report directory under ignored `artifacts/experiments/`. Each report includes Markdown and JSON with source hashes, cohort digest, assumptions and diagnostics. Run from the checkout because provenance uses the lockfile and [frozen plan](experiment-plan.md).
 
 With the Phase 2 database running, use `make report ARGS="--simulation RUN_ID"` with the directory name containing your simulation manifest. The default Phase 2 run on this Mac is `1dd68325a03e464a2a302070046ea7baf986ea0fcf04ea2183fc48bd89674b6e`.
 

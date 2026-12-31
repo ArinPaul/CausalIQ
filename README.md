@@ -1,59 +1,241 @@
 # CausalIQ — Causal Inference & Experimentation Platform
 
-**[Open the interactive demo](https://arinpaul.github.io/CausalIQ/)** · [Five-minute walkthrough](docs/phase-10.md)
+[![GitHub Actions](https://github.com/ArinPaul/CausalIQ/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ArinPaul/CausalIQ/actions/workflows/ci.yml)
 
-Choose **Start walkthrough** to explore the A/B test, uplift curves and nine cost scenarios. The public demo runs in your browser using saved aggregate results. No installation or login required.
+**[Launch the live demo](https://arinpaul.github.io/CausalIQ/)** · [Read the case study](docs/case-study.md) · [Run locally](#quick-start) · [Explore the API](#local-api) · [Reproduce the research](#reproducing-the-studies)
 
-Should a retailer personalize its next mailing? The [randomized experiment](docs/phase-3a.md) measured a **0.722 percentage point increase** in 14-day conversion. Choosing whom to contact is a separate decision. At a 20% budget, the [frozen targeting policy](docs/phase-7.md) had a modeled advantage of **$5.68 per 1,000 eligible customers** over random selection. The paired 95% interval ran from −$49.11 to +$62.37. **Defer the targeted pilot.**
+CausalIQ is a Python platform for designing experiments, estimating treatment effects and evaluating decisions under a budget. It combines randomized experiments, observational studies and simulations with known causal effects. The central case study follows a retailer from an A/B test to a decision about whom to email.
 
-[Case study](docs/case-study.md) · [Architecture](docs/architecture.md) · [Evaluation protocol](docs/evaluation.md) · [Reproduction guide](docs/phase-8.md)
+**Email increased conversion. Should the retailer pay for personalized targeting?** The experiment found an average increase of 0.722 percentage points. With a budget to contact one in five customers, the targeting model's estimated advantage over random selection was only $5.68 per 1,000 eligible customers. Its paired 95% interval ranged from −$49.11 to +$62.37. The recommendation was to **defer personalized targeting** pending a fresh experiment.
 
-![Executive overview comparing targeted and random mailing policies with paired 95% intervals](docs/assets/overview.png)
+![Local CausalIQ dashboard showing the estimated advantage and paired confidence intervals for two targeting strategies](docs/assets/overview.png)
 
-## Run the full platform locally
+## Explore the live demo
 
-Start Docker Desktop and run this from the repository root with Make, OpenSSL and Python 3 available.
+Choose **Start walkthrough** for a five-minute guided tour, or open a section directly. The demo runs in a browser without a login, installation or running database. It uses saved aggregate results from the research pipelines.
+
+| View | What to try |
+| --- | --- |
+| [A/B test](https://arinpaul.github.io/CausalIQ/#experiment) | Compare purchases and conversion rates by assignment. Check how many customers a future test would need. |
+| [Uplift curves](https://arinpaul.github.io/CausalIQ/#uplift) | Find the 20% contact cap and compare the learned rankings with random selection. |
+| [Business impact](https://arinpaul.github.io/CausalIQ/#value) | Change the assumed margin and email cost across nine scenarios. See why cost cancels at equal reach. |
+| [Causal methods](https://arinpaul.github.io/CausalIQ/#methods) | Explore residual imbalance, pre-treatment trends and hidden confounding. |
+| [Decision](https://arinpaul.github.io/CausalIQ/#decision) | Switch between **Vs random** and **Vs no email**. Each comparison has its own uncertainty interval. |
+
+The [full local application](docs/phase-8.md) adds a sample-size calculator, detailed experiment health checks, a study registry, a synthetic A/A trial and a FastAPI service. Model fitting and simulation run through separate command-line jobs.
+
+## Quick start
+
+Install Git, Docker with Compose v2, Make, OpenSSL and Python 3. Start Docker, then run the following commands in a terminal.
 
 ```sh
+git clone https://github.com/ArinPaul/CausalIQ.git
+cd CausalIQ
 make launch
 ```
 
-Open the [dashboard](http://127.0.0.1:18501) or [FastAPI docs](http://127.0.0.1:18000/docs). Start with the Executive Overview, inspect the A/B Testing Lab and try the Experiment Designer. The [Phase 8 walkthrough](docs/phase-8.md) includes a case study, synthetic reproduction, validation commands and image packaging.
+The first launch downloads dependencies and builds the application image. The startup process generates missing passwords in an ignored `.env`, migrates PostgreSQL, loads six study summaries and generates a seeded synthetic trial. It also checks the HTTP endpoints and exercises seven dashboard sections. You can explore the application without downloading source datasets or training models.
 
-The launch builds one local image, generates missing passwords in ignored `.env`, migrates PostgreSQL, loads six curated summaries and generates one synthetic A/A study. No raw downloads or model training are required. Use `make down` to stop the services while keeping the database.
+| Service | Local address | Purpose |
+| --- | --- | --- |
+| Streamlit | [127.0.0.1:18501](http://127.0.0.1:18501) | Explore results, plan an experiment and inspect diagnostic warnings |
+| FastAPI | [127.0.0.1:18000/docs](http://127.0.0.1:18000/docs) | Inspect request schemas and try API calls |
+| PostgreSQL 17 | `127.0.0.1:55432` | Persist study records and published summaries |
+| Disposable PostgreSQL | `127.0.0.1:55433` | Run integration tests under the separate test profile |
 
-## How it works
+Run `make down` to stop the services. The development database volume persists. Keep its original `.env` credentials. For port conflicts, use `API_PORT=18001 DASHBOARD_PORT=18502 make launch` and adjust the browser URLs.
+
+## From experiment to targeting policy
+
+### 1. Estimate the average effect
+
+The [Hillstrom email experiment](docs/phase-3a.md) assigned 64,000 customers to one of three groups. The prespecified comparison uses men's merchandise email and no email. It excludes the other creative and keeps non-openers in their assigned groups. The outcome is a purchase within 14 days.
+
+Of the 42,613 customers in the two relevant groups, 34,145 contributed to development and 8,468 were reserved for final policy evaluation.
+
+| Development assignment | Customers | Purchases | Conversion |
+| --- | ---: | ---: | ---: |
+| No email | 17,090 | 101 | 0.591% |
+| Men's merchandise email | 17,055 | 224 | 1.313% |
+
+The intention-to-treat estimate is the difference in these conversion rates. It equals **+0.722 percentage points**, with a 95% Newcombe confidence interval of **+0.518 to +0.932 points**. That corresponds to roughly seven additional purchases per 1,000 assignments in the development population.
+
+This interpretation assumes valid random assignment, comparable follow-up, independent customers and no spillovers. Assignment counts and baseline balance help flag problems. They cannot establish those assumptions. Unsubscribe data was unavailable, so the study cannot establish the overall safety of a rollout.
+
+[Analysis plan](docs/experiment-plan.md) · [Aggregate results](portfolio/campaign.json) · [Inference code](src/causaliq/experimentation/inference.py)
+
+### 2. Estimate who benefits
+
+A customer likely to buy after an email may also buy without one. A response model ranks customers by purchase probability under email. An uplift model estimates how much sending the email changes that probability.
+
+For baseline features $X$, the conditional average treatment effect is
+
+$$
+\tau(x) = \mathbb{E}[Y(1)-Y(0) \mid X=x].
+$$
+
+Only one potential outcome is observed for each customer. Synthetic data lets the platform measure error against a known conditional effect. On the historical experiment, the evaluation instead estimates the value of a targeting policy using randomized assignments.
+
+| Stage | Customers | Role |
+| --- | ---: | --- |
+| Training | 25,680 | Fit preprocessing and models using pre-campaign features |
+| Validation | 8,465 | Compare S-learner, T-learner and causal forest at the fixed 20% budget |
+| Final evaluation | 8,468 | Score the frozen T-learner once against the prespecified baseline |
+
+The T-learner fits separate models for email and control and subtracts the predicted probabilities. It won the historical validation comparison. The causal forest performed best on the separate synthetic benchmark, where root PEHE was 0.0369 probability units versus 0.0625 for a constant-effect baseline. Those results answer different questions.
+
+![Uplift and response curves showing incremental purchases per 1,000 eligible customers, a random-selection baseline and the 20% budget](docs/assets/uplift.png)
+
+The Qini coefficient measures signed area relative to the random-selection diagonal. The T-learner's Qini was −0.745 across budgets despite a small positive point estimate at the selected cap. Using the final curve to choose another budget would require a new evaluation sample.
+
+[Frozen targeting plan](docs/uplift-plan.md) · [Model implementations](src/causaliq/uplift/models.py) · [Study results](docs/phase-7.md)
+
+### 3. Translate the estimate into a business decision
+
+At the fixed cap, the policy selected 1,693 of 8,468 eligible customers. The evaluator uses the known 50% assignment probability within the two-arm experiment to estimate incremental purchases. Every figure below uses the same denominator of 1,000 eligible customers.
+
+| Comparison | Modeled contribution | 95% bootstrap interval |
+| --- | ---: | ---: |
+| Random contact vs no email | $31.56 | $3.23 to $61.78 |
+| Uplift targeting vs no email | $37.24 | −$19.44 to $103.37 |
+| **Uplift targeting vs random contact** | **$5.68** | **−$49.11 to $62.37** |
+
+The base scenario assumes **$40 in contribution per incremental purchase** and **$0.05 per email**. At equal reach, the policies incur the same contact cost. The difference measures the value of choosing recipients. Implementation costs, fatigue and unsubscribe harm remain unmeasured.
+
+The paired comparison resamples the same customers for both policies 2,000 times and rebuilds the cap in each resample. Only 64 purchases occurred in the holdout. The interval allows substantial losses and gains and excludes uncertainty from retraining or a shift in the customer population.
+
+**Next experiment.** Randomize a fresh population between the frozen policy and random contact at the same budget. Prespecify the minimum worthwhile improvement, sample size, stopping rule and unsubscribe guardrail. Measure actual incremental contribution before scaling.
+
+[Policy evaluator](src/causaliq/uplift/policy.py) · [Saved estimates and scenarios](portfolio/targeting.json)
+
+## Other experiments and causal studies
+
+Each study defines its own population, treatment, comparison and identifying assumptions. The results below illustrate when a method helps and where its assumptions can fail.
+
+| Study | Design and methods | Finding |
+| --- | --- | --- |
+| [Advanced experimentation](docs/phase-3b.md) | CUPED, Bayesian conversion models, fixed versus sequential monitoring, Holm and Benjamini–Hochberg corrections | In simulations with ten independent null metrics, unadjusted tests produced at least one false positive in 41.8% of trials. Holm reduced that rate to 3.8%. |
+| [Job training and earnings](docs/phase-4.md) | LaLonde observational data, causal graph, propensity score matching, regression and balance diagnostics | Only 116 of 185 trainees were matched. Marital status and lack of a degree remained imbalanced, limiting causal interpretation. |
+| [Minimum wage and employment](docs/phase-5.md) | Staggered difference-in-differences across 500 counties, event-time estimates, placebo comparisons and state-level clustering | A negative placebo raised doubts about parallel trends. There were too few treated states per cohort to report reliable historical intervals. |
+| [Double machine learning](docs/phase-6.md) | Cross-fitted estimation, outcome regression, inverse probability weighting and sensitivity to overlap | In simulation, hidden confounding biased DML by +1.677 outcome units even though overlap checks passed. |
+| [Synthetic campaigns](docs/simulation.md) | Null, constant and heterogeneous effects with separate potential outcomes | Known truth supports recovery tests and calibration checks while keeping simulation truth out of estimator inputs. |
+
+See the [dataset guide](docs/datasets.md) for provenance and access restrictions and the [evaluation protocol](docs/evaluation.md) for estimands, baselines and uncertainty measures.
+
+## System architecture
 
 ```mermaid
 flowchart LR
-  A[Randomized experiments] --> B[Python study runners]
-  C[Observational and synthetic studies] --> B
-  B --> D[Estimates and diagnostics]
-  B --> E[Local MLflow tracking]
-  D --> F[(PostgreSQL)]
+  A[Public datasets and simulations] --> B[Python study runners]
+  B --> C[Diagnostics and evaluation]
+  B --> D[Local MLflow tracking]
+  C --> E[Curated aggregate results]
+  E --> F[(PostgreSQL)]
   F --> G[Read-only FastAPI]
   G --> H[Streamlit and Plotly]
+  E --> I[Static site build]
+  I --> J[GitHub Pages]
 ```
 
-Training and evaluation run outside HTTP requests. The dashboard consumes six curated study summaries and one seeded synthetic trial. The API login can only read completed summaries from the project tables. Raw records, trained models and database credentials stay local.
+The two interfaces use the same curated results. The browser demo ships selected aggregate fields in static files. The local dashboard requests study summaries from FastAPI. A restricted PostgreSQL login can read completed summaries through a filtered view. The dashboard receives no database credentials.
 
-| Area | Review the analysis |
+| Layer | Technologies | Responsibility |
+| --- | --- | --- |
+| Data and persistence | Python, Pandas, SQL, PostgreSQL, SQLAlchemy, Alembic | Validate inputs, assign partitions, run migrations and store study records |
+| Statistical inference | SciPy, Statsmodels, DoWhy | Estimate effects, quantify uncertainty and document identifying assumptions |
+| Machine learning | Scikit-learn, EconML, MLflow | Fit nuisance models and treatment-effect estimators, benchmark policies and track DML runs |
+| Local application | FastAPI, Streamlit, Plotly, Docker Compose | Serve results, calculate power and visualize comparisons |
+| Public demo and delivery | HTML, CSS, JavaScript, GitHub Actions, GitHub Pages | Validate aggregate calculations, publish the browser demo and package tagged builds |
+
+[Architecture details](docs/architecture.md) · [Database migrations](migrations/versions/) · [Application contract](apps/catalog.py)
+
+## Local API
+
+The API is available after `make launch`. It is unauthenticated and intended for loopback access. The public GitHub Pages site does not expose these endpoints.
+
+| Request | Response |
 | --- | --- |
-| Experimentation | [Power, conversion and health checks](docs/phase-3a.md) · [CUPED, Bayesian decisions, stopping and multiplicity](docs/phase-3b.md) |
-| Observational inference | [Matching and residual imbalance](docs/phase-4.md) · [Difference-in-differences and placebo tests](docs/phase-5.md) |
-| Causal ML | [Cross-fitted double ML](docs/phase-6.md) · [Causal forests and policy evaluation](docs/phase-7.md) |
+| `GET /health` | Readiness of the published study registry |
+| `GET /v1/runs` | Study IDs, titles, evidence types, digests and warnings |
+| `GET /v1/runs/{slug}` | One published study with its metrics |
+| `GET /v1/design` | Required sample size per arm and minimum detectable absolute lift |
 
-## Reproduce and contribute
+```sh
+curl -fsS http://127.0.0.1:18000/health
+curl -fsS http://127.0.0.1:18000/v1/runs/campaign
+curl -fsS 'http://127.0.0.1:18000/v1/design?baseline=0.01&lift=0.003&available=17055'
+```
 
-Use the [development guide](docs/development.md) for study commands, disposable PostgreSQL tests, Ruff, mypy and wheel validation. The [GitHub Actions workflow](.github/workflows/ci.yml) runs checks on pushes and pull requests. Version tags also exercise the Docker demo and package its image with a checksum.
+The planner accepts probabilities and the available sample size **per arm**. With 1% baseline conversion and a target of +0.30 percentage points, it requires 19,744 customers per arm at 80% power and a two-sided 5% significance level. With 17,055 per arm, the detectable lift is about 0.324 percentage points.
 
-## Review guide
+Missing and failed studies return HTTP 404. Invalid planning inputs return 422. Database unavailability returns 503. See the [route definitions](apps/api.py) and [API tests](apps/tests/test_api.py).
 
-| Document | What to review |
+## Reproducing the studies
+
+The full application can display saved results on a fresh checkout. Recomputing studies requires Python 3.12, uv 0.14.0 and the relevant input files. Run commands from the repository root. Each study environment has a lockfile.
+
+### Start with synthetic data
+
+After `make launch` has created the local credentials and database, run a synthetic pipeline without public data downloads.
+
+```sh
+make setup
+make demo
+make simulate ARGS="--scenario constant --size 10000 --seed 7"
+```
+
+Use the manifest path printed by the simulator to replay the run.
+
+```sh
+make replay MANIFEST="artifacts/simulations/<run-id>/manifest.json"
+```
+
+### Run a specific analysis
+
+| Analysis | Commands | Inputs |
+| --- | --- | --- |
+| Fixed-horizon experiment | `make hillstrom`, then `make report` | Hillstrom archive |
+| A/A calibration | `make calibration` | Generated trials |
+| Advanced experimentation | `make advanced` | Hillstrom archive and simulations |
+| Matching | `make lalonde`, then `make training` | LaLonde data and simulations |
+| Difference-in-differences | `make policy-data`, then `make policy` | County panel and state crosswalk |
+| Double ML | `make dml`, then `make dml-ui` | Synthetic data, PostgreSQL and [local MLflow](http://127.0.0.1:5050) |
+| Uplift | `make uplift-check` | Synthetic test fixtures |
+
+**The historical targeting holdout has already been evaluated.** Inspect the [saved policy evidence](portfolio/targeting.json) on a new checkout. Use `make uplift-report` only when the original local artifacts are present. A repeat analysis of the same historical sample provides no new independent evidence.
+
+The [development guide](docs/development.md) covers individual commands and prerequisites. The [application guide](docs/phase-8.md) covers startup, registry behavior, packaging and troubleshooting.
+
+## Testing and delivery
+
+Run the following after local setup. Integration tests use a disposable PostgreSQL database on port 55433. The development volume stays separate.
+
+```sh
+make check training-check policy-check uplift-check wheel
+docker compose --profile test up -d --wait test-db
+make integration dml-check app-check
+docker compose --profile test stop test-db
+```
+
+The [verified demo deployment](https://github.com/ArinPaul/CausalIQ/actions/runs/52926965443) passed **68 tests** across the core package, database, four isolated study suites and application. Checks include Ruff formatting and linting, strict mypy, migration round trips, leakage controls, read-only permissions, estimator behavior and dashboard rendering.
+
+- **Pushes and pull requests** run the [verification workflow](.github/workflows/ci.yml) with disposable PostgreSQL.
+- **Successful pushes to main** retain the wheel and deploy the browser demo to GitHub Pages.
+- **Version tags beginning with v** run the Docker walkthrough and produce a compressed Linux image and SHA-256 checksum. See the [v0.1.0 packaging run](https://github.com/ArinPaul/CausalIQ/actions/runs/52922452903).
+
+For offline exploration, run `make site` with Node.js 22 or later and open `dist/site/index.html`. The build validates the conversion contrast, equal-budget comparison, policy curve endpoints and cost scenarios.
+
+## Repository map
+
+| Path | Contents |
 | --- | --- |
-| [Project proposal](docs/proposal.md) | User decisions, scope, portfolio evidence and milestones |
-| [Architecture](docs/architecture.md) | PostgreSQL schema, execution flow, repository layout and delivery |
-| [Dataset strategy](docs/datasets.md) | Public sources, simulations, access and leakage controls |
-| [Evaluation protocol](docs/evaluation.md) | Estimands, comparisons, uncertainty and business decisions |
-| [Roadmap and draft GitHub issues](docs/roadmap.md) | Dependencies, scope and acceptance criteria |
-| [Contributor instructions](AGENTS.md) | Engineering and scientific standards |
+| [src/causaliq/](src/causaliq/) | Simulation, experiment analysis, observational methods, panel estimation, DML, uplift and storage |
+| [studies/](studies/) | Locked research environments and method-specific tests |
+| [apps/](apps/) | FastAPI, Streamlit, summary publication, smoke checks and application tests |
+| [portfolio/](portfolio/) | Six aggregate study snapshots and source digests |
+| [web/](web/) | Public demo, browser interactions and build checks |
+| [migrations/](migrations/) | Versioned PostgreSQL schema and permissions |
+| [tests/](tests/) | Core unit and integration tests |
+| [docs/](docs/) | Study protocols, evidence, architecture and operating instructions |
+
+Raw datasets, fitted models, local credentials and generated run directories stay outside version control. Original file paths in aggregate summaries identify research artifacts on the machine that produced them. Use the linked study guides for input provenance, limitations and replay instructions.

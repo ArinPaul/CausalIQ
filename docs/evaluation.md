@@ -79,4 +79,4 @@ Use paired customer bootstrap intervals for the frozen policy difference, rebuil
 
 For each simulation rate p over R replicates report Monte Carlo standard error sqrt(p(1−p)/R). Investigate null rejection or coverage outside three standard errors of nominal under a well-powered reference design. Predeclare tolerances by scenario before runs. Report failed fits separately and state denominators. Keep stochastic benchmarks outside pull request tests. A method can pass correctness checks and lose to its baseline.
 
-Every published result should identify the run, source revision, split, comparison, effect units, interval, assumptions and limitations. Keep a reproducible results table with links to the manifest and report. No résumé numbers until reproduced.
+Every published result should identify the run, source revision, split, comparison, effect units, interval, assumptions and limitations. Keep a reproducible results table with links to the manifest and report.

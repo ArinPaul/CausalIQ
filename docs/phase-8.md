@@ -1,4 +1,4 @@
-# Phase 8 · Local product walkthrough
+# Local application and release guide
 
 Run `make launch` from the checkout with Docker Desktop, Compose v2, Make, OpenSSL and Python 3. The first build downloads dependencies. Open the [dashboard](http://127.0.0.1:18501) and [API explorer](http://127.0.0.1:18000/docs). The demo uses only aggregate evidence and a small generated trial.
 
@@ -39,6 +39,6 @@ PostgreSQL uses a separate official image. The archive excludes database volumes
 
 Use `docker compose --profile app ps` and `docker compose --profile app logs api dashboard` for diagnostics. If ports conflict, run `API_PORT=18001 DASHBOARD_PORT=18502 make launch` and adjust the URLs. Keep the generated .env with the database volume. Replacing the owner password in .env alone will not update the initialized database. Use `make down` to stop all services while preserving the volume.
 
-## Local validation record
+## Validation
 
-The Mac run passed 67 tests across the locked environments, including three application tests. Formatting, lint, strict type checks and wheel import passed. A separate Compose project started with an empty PostgreSQL volume. The local release subsequently passed the seven-page walkthrough, gzip integrity test and SHA-256 verification. Hosted CI and Linux packaging remain unverified. The test client emits a Starlette deprecation warning about its HTTP transport.
+The [Linux release run](https://github.com/ArinPaul/CausalIQ/actions/runs/52922452903) exercised the dashboard against the live API and verified the packaged image checksum. The [demo deployment run](https://github.com/ArinPaul/CausalIQ/actions/runs/52926965443) passed 68 tests across the locked environments. The [workflow history](https://github.com/ArinPaul/CausalIQ/actions) records subsequent results.
