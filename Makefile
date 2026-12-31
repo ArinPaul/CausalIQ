@@ -164,3 +164,7 @@ site:
 .PHONY: policy-power
 policy-power:
 	$(RUN) python -m causaliq.policy_power
+
+.PHONY: policy-trial
+policy-trial:
+	$(RUN) python -m causaliq.policy_trial
