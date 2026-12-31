@@ -172,7 +172,7 @@ def provenance() -> dict[str, Any]:
     """Record source and runtime even before the first repository commit."""
     files = [
         *Path(__file__).parent.glob("*.py"),
-        Path("docs/experiment-plan.md"),
+        Path("configs/protocols/experiment-plan.json"),
         Path("uv.lock"),
         Path(__file__).parents[1] / "simulation.py",
         Path(__file__).parents[1] / "cohort.py",

@@ -2,7 +2,7 @@
 
 [![GitHub Actions](https://github.com/ArinPaul/CausalIQ/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ArinPaul/CausalIQ/actions/workflows/ci.yml)
 
-**[Launch the live demo](https://arinpaul.github.io/CausalIQ/)** · [Read the case study](docs/case-study.md) · [Run locally](#quick-start) · [Explore the API](#local-api) · [Reproduce the research](#reproducing-the-studies)
+**[Launch the live demo](https://arinpaul.github.io/CausalIQ/)** · [Read the case study](#from-experiment-to-targeting-policy) · [Run locally](#quick-start) · [Explore the API](#local-api) · [Reproduce the research](#reproducing-the-studies)
 
 CausalIQ is a Python platform for designing experiments, estimating treatment effects and evaluating decisions under a budget. It combines randomized experiments, observational studies and simulations with known causal effects. The central case study follows a retailer from an A/B test to a decision about whom to email.
 
@@ -22,7 +22,7 @@ Choose **Start walkthrough** for a five-minute guided tour, or open a section di
 | [Causal methods](https://arinpaul.github.io/CausalIQ/#methods) | Explore residual imbalance, pre-treatment trends and hidden confounding. |
 | [Decision](https://arinpaul.github.io/CausalIQ/#decision) | Switch between **Vs random** and **Vs no email**. Each comparison has its own uncertainty interval. |
 
-The [full local application](docs/phase-8.md) adds a sample-size calculator, detailed experiment health checks, a study registry, a synthetic A/A trial and a FastAPI service. Model fitting and simulation run through separate command-line jobs.
+The [full local application](#quick-start) adds a sample-size calculator, detailed experiment health checks, a study registry, a synthetic A/A trial and a FastAPI service. Model fitting and simulation run through separate command-line jobs.
 
 ## Quick start
 
@@ -49,7 +49,7 @@ Run `make down` to stop the services. The development database volume persists. 
 
 ### 1. Estimate the average effect
 
-The [Hillstrom email experiment](docs/phase-3a.md) assigned 64,000 customers to one of three groups. The prespecified comparison uses men's merchandise email and no email. It excludes the other creative and keeps non-openers in their assigned groups. The outcome is a purchase within 14 days.
+The [Hillstrom email experiment](portfolio/campaign.json) assigned 64,000 customers to one of three groups. The prespecified comparison uses men's merchandise email and no email. It excludes the other creative and keeps non-openers in their assigned groups. The outcome is a purchase within 14 days.
 
 Of the 42,613 customers in the two relevant groups, 34,145 contributed to development and 8,468 were reserved for final policy evaluation.
 
@@ -62,7 +62,7 @@ The intention-to-treat estimate is the difference in these conversion rates. It 
 
 This interpretation assumes valid random assignment, comparable follow-up, independent customers and no spillovers. Assignment counts and baseline balance help flag problems. They cannot establish those assumptions. Unsubscribe data was unavailable, so the study cannot establish the overall safety of a rollout.
 
-[Analysis plan](docs/experiment-plan.md) · [Aggregate results](portfolio/campaign.json) · [Inference code](src/causaliq/experimentation/inference.py)
+[Analysis plan](configs/protocols/experiment-plan.json) · [Aggregate results](portfolio/campaign.json) · [Inference code](src/causaliq/experimentation/inference.py)
 
 ### 2. Estimate who benefits
 
@@ -88,7 +88,7 @@ The T-learner fits separate models for email and control and subtracts the predi
 
 The Qini coefficient measures signed area relative to the random-selection diagonal. The T-learner's Qini was −0.745 across budgets despite a small positive point estimate at the selected cap. Using the final curve to choose another budget would require a new evaluation sample.
 
-[Frozen targeting plan](docs/uplift-plan.md) · [Model implementations](src/causaliq/uplift/models.py) · [Study results](docs/phase-7.md)
+[Frozen targeting plan](configs/protocols/uplift-plan.json) · [Model implementations](src/causaliq/uplift/models.py) · [Study results](portfolio/targeting.json)
 
 ### 3. Translate the estimate into a business decision
 
@@ -114,13 +114,22 @@ Each study defines its own population, treatment, comparison and identifying ass
 
 | Study | Design and methods | Finding |
 | --- | --- | --- |
-| [Advanced experimentation](docs/phase-3b.md) | CUPED, Bayesian conversion models, fixed versus sequential monitoring, Holm and Benjamini–Hochberg corrections | In simulations with ten independent null metrics, unadjusted tests produced at least one false positive in 41.8% of trials. Holm reduced that rate to 3.8%. |
-| [Job training and earnings](docs/phase-4.md) | LaLonde observational data, causal graph, propensity score matching, regression and balance diagnostics | Only 116 of 185 trainees were matched. Marital status and lack of a degree remained imbalanced, limiting causal interpretation. |
-| [Minimum wage and employment](docs/phase-5.md) | Staggered difference-in-differences across 500 counties, event-time estimates, placebo comparisons and state-level clustering | A negative placebo raised doubts about parallel trends. There were too few treated states per cohort to report reliable historical intervals. |
-| [Double machine learning](docs/phase-6.md) | Cross-fitted estimation, outcome regression, inverse probability weighting and sensitivity to overlap | In simulation, hidden confounding biased DML by +1.677 outcome units even though overlap checks passed. |
-| [Synthetic campaigns](docs/simulation.md) | Null, constant and heterogeneous effects with separate potential outcomes | Known truth supports recovery tests and calibration checks while keeping simulation truth out of estimator inputs. |
+| [Advanced experimentation](portfolio/advanced.json) | CUPED, Bayesian conversion models, fixed versus sequential monitoring, Holm and Benjamini–Hochberg corrections | In simulations with ten independent null metrics, unadjusted tests produced at least one false positive in 41.8% of trials. Holm reduced that rate to 3.8%. |
+| [Job training and earnings](portfolio/training.json) | LaLonde observational data, causal graph, propensity score matching, regression and balance diagnostics | Only 116 of 185 trainees were matched. Marital status and lack of a degree remained imbalanced, limiting causal interpretation. |
+| [Minimum wage and employment](portfolio/policy.json) | Staggered difference-in-differences across 500 counties, event-time estimates, placebo comparisons and state-level clustering | A negative placebo raised doubts about parallel trends. There were too few treated states per cohort to report reliable historical intervals. |
+| [Double machine learning](portfolio/dml.json) | Cross-fitted estimation, outcome regression, inverse probability weighting and sensitivity to overlap | In simulation, hidden confounding biased DML by +1.677 outcome units even though overlap checks passed. |
+| [Synthetic campaigns](src/causaliq/simulation.py) | Null, constant and heterogeneous effects with separate potential outcomes | Known truth supports recovery tests and calibration checks while keeping simulation truth out of estimator inputs. |
 
-See the [dataset guide](docs/datasets.md) for provenance and access restrictions and the [evaluation protocol](docs/evaluation.md) for estimands, baselines and uncertainty measures.
+## Data sources and assumptions
+
+| Source | Study design | Main limitation |
+| --- | --- | --- |
+| [Hillstrom email experiment](https://github.com/maks-sh/scikit-uplift/blob/master/sklift/datasets/descr/hillstrom.rst) | Customer-level randomized assignment with two-week follow-up | The historical population may differ from current customers. Unsubscribes are unavailable. |
+| [LaLonde via MatchIt](https://kosukeimai.github.io/MatchIt/reference/lalonde.html) | Job trainees compared with external PSID controls | An effect among matched trainees requires conditional exchangeability and overlap. |
+| [Callaway and Sant’Anna county panel](https://bcallaway11.github.io/did/reference/mpdta.html) | Five years of county outcomes with staggered treatment | Interpretation depends on parallel untreated trends and no anticipation. |
+| [Generated campaigns](src/causaliq/simulation.py) | Known potential outcomes with fixed seeds | Recovery on simulated data only validates the scenarios tested. |
+
+The [study protocols](configs/protocols/) record comparisons, assumptions and decision rules. The original SHA-256 in each JSON file identifies the source protocol. Runners fingerprint the JSON and current code for new analyses. Exact replay of historical runs requires the matching earlier checkout and environment.
 
 ## System architecture
 
@@ -147,7 +156,7 @@ The two interfaces use the same curated results. The browser demo ships selected
 | Local application | FastAPI, Streamlit, Plotly, Docker Compose | Serve results, calculate power and visualize comparisons |
 | Public demo and delivery | HTML, CSS, JavaScript, GitHub Actions, GitHub Pages | Validate aggregate calculations, publish the browser demo and package tagged builds |
 
-[Architecture details](docs/architecture.md) · [Database migrations](migrations/versions/) · [Application contract](apps/catalog.py)
+[Compose services](compose.yaml) · [Database migrations](migrations/versions/) · [Application contract](apps/catalog.py)
 
 ## Local API
 
@@ -204,7 +213,7 @@ make replay MANIFEST="artifacts/simulations/<run-id>/manifest.json"
 
 **The historical targeting holdout has already been evaluated.** Inspect the [saved policy evidence](portfolio/targeting.json) on a new checkout. Use `make uplift-report` only when the original local artifacts are present. A repeat analysis of the same historical sample provides no new independent evidence.
 
-The [development guide](docs/development.md) covers individual commands and prerequisites. The [application guide](docs/phase-8.md) covers startup, registry behavior, packaging and troubleshooting.
+For startup issues, run `docker compose --profile app ps` and `docker compose --profile app logs api dashboard`. Changing the password in `.env` alone does not update credentials stored in an existing database volume. Use `make release` to build and verify the native Docker image archive.
 
 ## Testing and delivery
 
@@ -236,6 +245,7 @@ For offline exploration, run `make site` with Node.js 22 or later and open `dist
 | [web/](web/) | Public demo, browser interactions and build checks |
 | [migrations/](migrations/) | Versioned PostgreSQL schema and permissions |
 | [tests/](tests/) | Core unit and integration tests |
-| [docs/](docs/) | Study protocols, evidence, architecture and operating instructions |
+| [configs/](configs/) | Experiment settings and versioned study protocols |
+| [docs/assets/](docs/assets/) | Dashboard screenshots |
 
 Raw datasets, fitted models, local credentials and generated run directories stay outside version control. Original file paths in aggregate summaries identify research artifacts on the machine that produced them. Use the linked study guides for input provenance, limitations and replay instructions.

@@ -27,7 +27,7 @@ def digest(path: Path) -> str:
 def provenance() -> Record:
     files = [
         *Path(__file__).parent.glob("*.py"),
-        Path("docs/uplift-plan.md"),
+        Path("configs/protocols/uplift-plan.json"),
         Path("studies/uplift/uv.lock"),
         Path("src/causaliq/simulation.py"),
         Path("src/causaliq/experimentation/hillstrom.py"),

@@ -25,7 +25,7 @@ def manifest(plan: Record) -> Record:
         *source.glob("*.py"),
         source.parent / "observational/data.py",
         Path("studies/dml/uv.lock"),
-        Path("docs/dml-plan.md"),
+        Path("configs/protocols/dml-plan.json"),
     ]
     return {
         "plan": plan,

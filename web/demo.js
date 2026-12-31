@@ -65,7 +65,7 @@ function decision() {
       <div id="intervals" aria-live="polite"></div>
       <p class="note">Dots show estimates. Lines show 95% bootstrap intervals. The dashed line marks zero advantage.</p>`) +
     "<p>The T-learner won on validation data. Purchase likelihood was an exploratory comparison. Choosing it after seeing the holdout would require a fresh evaluation.</p>" +
-    source("docs/phase-7.md", "Review the targeting study")
+    source("portfolio/targeting.json", "View targeting estimates")
   );
 }
 function compare(paired) {
@@ -130,7 +130,7 @@ function experiment() {
     "<h3>Planning the next test</h3><p>At 1% baseline conversion, detecting a 0.30 percentage point lift requires " +
     count(d.required) +
     " customers per arm at 80% power with a two-sided 5% significance level.</p>" +
-    source("docs/phase-3a.md", "See the experiment design")
+    source("portfolio/campaign.json", "View experiment results")
   );
 }
 function uplift() {
@@ -144,7 +144,7 @@ function uplift() {
       '<h2>Incremental purchases per 1,000 eligible customers</h2><div id="curve"></div><p class="note">The dashed diagonal represents random selection. The vertical line marks the prespecified contact cap.</p>',
     ) +
     "<p>Qini measures the signed area between a policy curve and random selection. A positive estimate at the 20% cap can coexist with a negative Qini across all budgets. Other budgets are exploratory.</p>" +
-    source("docs/uplift-plan.md", "Read the frozen evaluation plan")
+    source("configs/protocols/uplift-plan.json", "Read the frozen evaluation plan")
   );
 }
 function draw() {
@@ -183,7 +183,7 @@ function value() {
         '</div><div aria-live="polite" id="scenario"></div><p>At equal reach, both policies pay for the same number of emails. The cost cancels when we compare them.</p>',
     ) +
     "<p>These scenarios exclude model implementation costs, fatigue and unsubscribe harm. The interval on the decision page applies to the original $40 margin and $0.05 contact cost.</p>" +
-    source("docs/case-study.md", "Read the business case")
+    source("README.md#from-experiment-to-targeting-policy", "Read the business case")
   );
 }
 function scenario() {
@@ -206,13 +206,13 @@ function methods() {
       "These three independent studies show why assumptions and diagnostics matter. Each uses a different population from the email campaign.",
     ) +
     panel(
-      `<h2>Matching left two imbalances</h2><p>In the observational earnings study, ${d.pairs} of ${d.treated} trainees were matched. Marital status and lack of a degree remained imbalanced, weakening causal interpretation.</p>${source("docs/phase-4.md", "Matching diagnostics")}`,
+      `<h2>Matching left two imbalances</h2><p>In the observational earnings study, ${d.pairs} of ${d.treated} trainees were matched. Marital status and lack of a degree remained imbalanced, weakening causal interpretation.</p>${source("portfolio/training.json", "Matching diagnostics")}`,
     ) +
     panel(
-      `<h2>Employment trends diverged before treatment</h2><p>A placebo estimate of ${d.placebo.toFixed(4)} log points raises doubts about parallel trends. Few treated states per cohort prevented reliable clustered intervals.</p>${source("docs/phase-5.md", "Difference-in-differences study")}`,
+      `<h2>Employment trends diverged before treatment</h2><p>A placebo estimate of ${d.placebo.toFixed(4)} log points raises doubts about parallel trends. Few treated states per cohort prevented reliable clustered intervals.</p>${source("portfolio/policy.json", "View policy estimates")}`,
     ) +
     panel(
-      `<h2>Double ML missed a hidden confounder</h2><p>In simulation, mean bias moved from ${d.observed.toFixed(3)} to ${d.hidden.toFixed(3)} outcome units when a common cause was hidden. Cross-fitting cannot recover missing information.</p>${source("docs/phase-6.md", "Simulation and MLflow evidence")}`,
+      `<h2>Double ML missed a hidden confounder</h2><p>In simulation, mean bias moved from ${d.observed.toFixed(3)} to ${d.hidden.toFixed(3)} outcome units when a common cause was hidden. Cross-fitting cannot recover missing information.</p>${source("portfolio/dml.json", "View simulation results")}`,
     )
   );
 }

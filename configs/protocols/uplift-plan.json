@@ -1,0 +1,24 @@
+{
+  "title": "Phase 7 targeting protocol",
+  "sections": [
+    [
+      "Freeze before model comparison. Keep the two-arm Hillstrom customer-level randomized contrast and the 14-day conversion endpoint. Assignment probability conditional on the two arms is 0.5. Assume consistency, independent customers, no spillovers, complete follow-up and baseline availability at decision time. The historical population may differ from current customers. No spending outcome enters the models."
+    ],
+    [
+      "Keep the Phase 2 hash and Phase 3A source positions. Train preprocessing and models once on train only. Use only the eight approved baseline fields. Compare a constant effect, an S-learner and T-learner using random forests, and an honest EconML causal forest. Use the treated response surface of the T-learner as a response benchmark. Use 100 trees, minimum leaf size 1% of each fit sample with a floor of 20, one worker and seed 7100. Use the same predictions without refitting after selection."
+    ],
+    [
+      "Rank by descending score, breaking ties by an independent deterministic hash of source position. Select the highest validation net value among S, T and causal forest, in that order on exact ties. Compare with no contact, universal contact, expected random contact and response ranking. Contact floor(0.20 × N) customers. Random contact has exactly the same expected reach. Assume $40 contribution per incremental purchase and $0.05 per assignment. Inspect $20, $40 and $80 contribution crossed with $0.01, $0.05 and $0.20 costs. No realized business gains are claimed."
+    ],
+    [
+      "Seal the model scores and decision specification before loading final outcomes. Check archive, membership and content hashes. Final diagnostics require both arms, complete binary conversion, equal allocation chi-square p ≥ 0.001 and maximum absolute standardized baseline difference ≤ 0.10. Use 2,000 paired customer bootstrap draws with seed 7200, rebuilding the budget within each draw. Recommend a follow-up randomized pilot only if the challenger's 95% lower net value bounds beat zero and random contact and diagnostics pass. Report other curves and contrasts descriptively. Never switch challengers on final outcomes."
+    ],
+    [
+      "For score order, cumulative gain at fraction q is the sum of the first qN inverse-assignment-weighted outcome contrasts divided by N, scaled per 1,000 eligible customers. AUUC integrates this gain over reach from zero to one. Qini subtracts the area under the random diagonal. Use five equal-count bins for calibration, comparing mean predicted lift with observed inverse-weighted lift."
+    ],
+    [
+      "Synthetic benchmark uses 10 paired seeds 7101–7110, 6,000 training and 3,000 independent evaluation rows per seed. Draw X standard normal, Z fair binary, T randomized 1:1. Control risk is 0.10 + 0.08 Z + 0.03 I(X > 0). The true effect is +0.12 for |X| > 0.8 and Z = 0, −0.04 for Z = 1 and +0.01 otherwise. Score conditional-effect RMSE, absolute calibration error across ranked quintiles and regret versus the true best 20% at equal reach. Report response ranking regret separately. Synthetic truth never enters training."
+    ]
+  ],
+  "original_sha256": "1725f8a66ad8911d4a923d6383e1bbb03a89ed5963f28a8fb692b7d512a05042"
+}

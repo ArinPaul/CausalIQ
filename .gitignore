@@ -21,7 +21,4 @@ mlruns/
 
 # Local project instructions and planning notes
 /AGENTS.md
-/docs/roadmap.md
-/docs/proposal.md
-/docs/phase-9.md
-/docs/phase-10.md
+/docs/**/*.md

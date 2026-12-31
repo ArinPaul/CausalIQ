@@ -190,7 +190,7 @@ def main() -> None:
     check_reference(panel)
     files = [
         *Path(__file__).parent.glob("*.py"),
-        Path("docs/policy-plan.md"),
+        Path("configs/protocols/policy-plan.json"),
         Path("studies/policy/uv.lock"),
     ]
     results = {

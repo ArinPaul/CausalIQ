@@ -1,0 +1,16 @@
+{
+  "title": "Phase 3B comparison protocol",
+  "sections": [
+    [
+      "The Phase 3A result is known. These secondary analyses do not change the primary decision. Freeze [settings](../configs/advanced.json) before the new comparisons. Keep the original customer unit, randomized contrast, 14-day endpoint, stable treatment, independence, no interference and complete follow-up assumptions. Exclude final rows. No creative or subgroup selection."
+    ],
+    [
+      "- Fit pooled OLS of conversion on assignment and centered pre-campaign history with HC3 uncertainty. Compare with unadjusted conversion. For a controlled precision benchmark simulate a continuous outcome with unit variance, additive effect 0.2 and weak or strong baseline correlation. Estimate the adjustment slope from an independent 1,000-person pilot. Compare the same 500 customers per arm using 95% normal intervals.",
+      "- Use independent beta priors for both arms. Compare uniform with Beta(1,99), centered at the original 1% planning baseline. Estimate posterior lift and regret in purchases per 1,000, without contact costs. Check Monte Carlo precision. No Bayesian stopping.",
+      "- Use independent synthetic batches enrolled 14 days apart. Wait for complete 14-day outcomes before enrolling the next batch. Compare two-sided Fisher tests at the last look, all looks unadjusted, and all looks with equal Bonferroni spending. Control risk 12%, treatment 12% or 14%. No fixed-horizon intervals after stopping.",
+      "- Separately simulate ten two-sided fixed-horizon z-tests for binary metrics (2,000 per arm, baseline 12%, non-null lift 4 points). Compare raw, Bonferroni, Holm and exploratory BH under global null and mixed truth. Stress dependence by sharing the same uniform draw across metrics for 40% of customers. Report any false rejection, mean false discovery proportion and signal detection. No joint sequential and multiple-metric claims.",
+      "- Use 1,000 independent trials per setting. Report Monte Carlo standard errors. Inspect nominal error control allowing three standard errors of simulation noise. Keep negative findings and report inconclusive differences."
+    ]
+  ],
+  "original_sha256": "48ab8128775e3a27638737e1749d2bcd30a11b725932ad7b0624ef0d797a67a8"
+}

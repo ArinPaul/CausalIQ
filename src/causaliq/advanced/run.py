@@ -58,7 +58,10 @@ def evaluate(plan: dict[str, Any]) -> dict[str, Any]:
         for signals in (0, plan["signals"])
     }
     environment = provenance()
-    for f in [*Path(__file__).parent.glob("*.py"), Path("docs/advanced-plan.md")]:
+    for f in [
+        *Path(__file__).parent.glob("*.py"),
+        Path("configs/protocols/advanced-plan.json"),
+    ]:
         environment["source"]["advanced/" + f.name] = sha256(f.read_bytes()).hexdigest()
     return {
         "plan": plan,

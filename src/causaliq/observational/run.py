@@ -209,7 +209,7 @@ def main() -> None:
     files = [
         *Path(__file__).parent.glob("*.py"),
         ROOT / "uv.lock",
-        Path("docs/training-plan.md"),
+        Path("configs/protocols/training-plan.json"),
     ]
     evidence = {
         "source": {f.name: sha256(f.read_bytes()).hexdigest() for f in files},
