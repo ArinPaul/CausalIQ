@@ -110,17 +110,31 @@ The paired comparison resamples the same customers for both policies 2,000 times
 
 **Would an extra $20 per 1,000 eligible customers justify personalization?** Treat that as an illustrative target until the retailer confirms its incremental costs. At $40 per purchase, it means one extra purchase per 2,000 customers, a **0.05 percentage point** lift.
 
-Randomize fresh eligible customers 1:1 between the frozen T-learner and random selection. Email 20% within each arm. Estimate the random policy's baseline from [development counts](portfolio/campaign.json) using `0.8 × (101 / 17,090) + 0.2 × (224 / 17,055) = 0.7355%`. Compare 14-day purchase rates across **everyone assigned**, including uncontacted customers.
+**Use one randomized email trial to evaluate both policies.** Freeze the model and rank fresh customers before assignment. Within the top fifth and the remaining four fifths, randomize exactly half to email and half to no email. Measure 14-day purchases for everyone. Both candidate policies still contact 20% when deployed.
 
-| Target gain per 1,000 | Absolute lift | Customers per arm | Total customers |
-| ---: | ---: | ---: | ---: |
-| $10 | 0.025 pp | 1,865,000 | 3,730,000 |
-| **$20** | **0.050 pp** | **474,000** | **948,000** |
-| $40 | 0.100 pp | 123,000 | 246,000 |
+Why does this help? Random selection sends 4% of all customers an email in the top fifth and 16% in the remainder, in expectation. Targeting moves those 16 percentage points of contact into the top fifth. The policy advantage is therefore **0.16 × (email lift in the top fifth − email lift in the remainder)**. Estimating both lifts from one trial avoids comparing two large groups whose treatment mostly agrees.
 
-The [two-proportion calculation](src/causaliq/policy_power.py) assumes 80% power, two-sided 5% significance, independent customers and complete follow-up. It rounds each arm up to the next thousand. Run `make policy-power` to reproduce the table. [Tests](tests/unit/test_policy_power.py) check the rounded sizes against Statsmodels.
+| Simulated design | Enrolled | Emails sent | False positive rate | Power at $20 |
+| --- | ---: | ---: | ---: | ---: |
+| Assign customers to policies, 20% email within each arm | 948,000 | 189,600 | 4.94% | 80.09% |
+| Shared trial, 50% email | 193,000 | 96,500 | 4.94% | 77.52% |
+| **Shared trial, 50% email** | **210,000** | **105,000** | **5.06%** | **80.65%** |
+| Shared trial, 20% email | 410,000 | 82,000 | 5.02% | 81.14% |
 
-The $20 scenario tests for a difference from zero when the true gain is $20. Proving the gain exceeds $20 would require a larger assumed effect and a separate design. The original paired holdout remains closed. If 948,000 fresh customers are unavailable, retain random selection or revisit the business target before launch. Freeze enrollment, the unsubscribe guardrail and the analysis rule in advance. Analyze once after full follow-up and compare the lower confidence bound with actual incremental costs.
+**Decision.** If enrollment is scarce and 50% contact is acceptable, plan around 210,000 customers under the base assumptions. If 20% is a hard contact cap, the 410,000-person option uses fewer emails. Confirm the score groups’ baseline rates using independent pilot data before locking enrollment. Prespecify an unsubscribe guardrail and analyze once after follow-up. Both designs test against zero. Demonstrating a gain **above** $20 requires a different design.
+
+<details>
+<summary>Simulation assumptions, sensitivity and reproduction</summary>
+
+Run `make policy-trial` after `make setup`. The [simulator](src/causaliq/policy_trial.py) uses only [development counts](portfolio/campaign.json), with 200,000 independent synthetic trials per scenario under each hypothesis, seed 20261 and a two-sided 5% test. Monte Carlo standard error near 80% power is about 0.09 percentage points. The historical holdout stays closed.
+
+- **Base case.** Both score groups have untreated risk 101/17,090 (0.591%). Overall emailed risk is 224/17,055 (1.313%). The alternative raises the top group's emailed risk by 0.25 percentage points relative to that average and lowers the remainder's by 0.0625 points. The null gives equal treatment effects. Neither scenario assumes the historical model will deliver the target.
+- **Analysis.** Simulate independent binomial purchase counts conditional on fixed score groups. The shared trial uses a Wald test of the weighted lift difference with four cell-specific variances. With exact 50/50 allocation this estimate equals the paired [inverse-probability contrast](src/causaliq/uplift/policy.py) at fixed ranks. The historical analysis used a bootstrap. The [direct benchmark](src/causaliq/policy_power.py) uses a pooled two-proportion test. Shared sample sizes round up to 10,000 customers.
+- **Sensitivity.** Holding both overall rates and the policy gain fixed, changing the top fifth's untreated risk from 0.466% to 0.891% moves power at 193,000 from 81.2% to 69.1%. In the higher-risk case, 210,000 yields 72.7% and 260,000 yields 81.5%. Estimates assume complete follow-up, independent customers, no spillovers and no change in email effects with campaign reach.
+
+[Simulation tests](tests/unit/test_policy_trial.py) · [Direct sizing tests](tests/unit/test_policy_power.py) · Reproduce the direct design with `make policy-power`.
+
+</details>
 
 ## Other experiments and causal studies
 
