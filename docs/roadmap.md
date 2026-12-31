@@ -143,3 +143,13 @@ CIQ-19 through CIQ-21 were implemented locally. The [release walkthrough](phase-
 | CIQ-24 | Prepare GitHub publication | 23 | Review the Git tree and permissions, verify local links, then check the approved remote revision and hosted workflow after push |
 
 [Validation and publication guide](phase-9.md). Local and hosted verification are separate milestones.
+
+## Phase 10 · Public demo and portfolio presentation
+
+| ID | Issue title | Depends on | Acceptance test |
+| --- | --- | --- | --- |
+| CIQ-25 | Build browser demo | 24 | Reconcile both baselines, campaign contrast and nine scenarios with curated evidence |
+| CIQ-26 | Prepare the portfolio presentation | 25 | Complete the five-step walkthrough on phone, tablet and desktop widths |
+| CIQ-27 | Deploy GitHub Pages | 26 | Require verification on main, check anonymous HTTPS and link the demo from GitHub |
+
+[Presentation and deployment guide](phase-10.md)

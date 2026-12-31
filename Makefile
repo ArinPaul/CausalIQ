@@ -155,3 +155,8 @@ release: launch
 	mkdir -p dist
 	docker save -o dist/causaliq.tar causaliq:local
 	cd dist && gzip -f causaliq.tar && gzip -t causaliq.tar.gz && shasum -a 256 causaliq.tar.gz > SHA256SUMS && shasum -a 256 -c SHA256SUMS
+
+.PHONY: site
+site:
+	node --check web/demo.js
+	node web/build.mjs

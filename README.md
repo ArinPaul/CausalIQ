@@ -1,12 +1,16 @@
 # CausalIQ — Causal Inference & Experimentation Platform
 
+**[Open the interactive demo](https://arinpaul.github.io/CausalIQ/)** · [Five-minute walkthrough](docs/phase-10.md)
+
+Choose **Start walkthrough** to explore the A/B test, uplift curves and nine cost scenarios. The public demo runs in your browser using saved aggregate results. No installation or login required.
+
 Should a retailer personalize its next mailing? The [randomized experiment](docs/phase-3a.md) measured a **0.722 percentage point increase** in 14-day conversion. Choosing whom to contact is a separate decision. At a 20% budget, the [frozen targeting policy](docs/phase-7.md) had a modeled advantage of **$5.68 per 1,000 eligible customers** over random selection. The paired 95% interval ran from −$49.11 to +$62.37. **Defer the targeted pilot.**
 
 [Case study](docs/case-study.md) · [Architecture](docs/architecture.md) · [Evaluation protocol](docs/evaluation.md) · [Reproduction guide](docs/phase-8.md)
 
 ![Executive overview comparing targeted and random mailing policies with paired 95% intervals](docs/assets/overview.png)
 
-## Explore the platform
+## Run the full platform locally
 
 Start Docker Desktop and run this from the repository root with Make, OpenSSL and Python 3 available.
 
