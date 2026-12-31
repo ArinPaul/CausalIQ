@@ -160,3 +160,7 @@ release: launch
 site:
 	node --check web/demo.js
 	node web/build.mjs
+
+.PHONY: policy-power
+policy-power:
+	$(RUN) python -m causaliq.policy_power
