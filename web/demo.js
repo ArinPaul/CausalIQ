@@ -65,6 +65,9 @@ function decision() {
       <div id="intervals" aria-live="polite"></div>
       <p class="note">Dots show estimates. Lines show 95% bootstrap intervals. The dashed line marks zero advantage.</p>`) +
     "<p>The T-learner won on validation data. Purchase likelihood was an exploratory comparison. Choosing it after seeing the holdout would require a fresh evaluation.</p>" +
+    "<p>At an assumed $40 margin, detecting a $20 advantage per 1,000 eligible customers would take about 948,000 fresh customers across two policy arms at 80% power.</p>" +
+    source("README.md#4-size-the-next-experiment", "Review the trial design") +
+    " · " +
     source("portfolio/targeting.json", "View targeting estimates")
   );
 }

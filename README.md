@@ -104,9 +104,23 @@ The base scenario assumes **$40 in contribution per incremental purchase** and *
 
 The paired comparison resamples the same customers for both policies 2,000 times and rebuilds the cap in each resample. Only 64 purchases occurred in the holdout. The interval allows substantial losses and gains and excludes uncertainty from retraining or a shift in the customer population.
 
-**Next experiment.** Randomize a fresh population between the frozen policy and random contact at the same budget. Prespecify the minimum worthwhile improvement, sample size, stopping rule and unsubscribe guardrail. Measure actual incremental contribution before scaling.
-
 [Policy evaluator](src/causaliq/uplift/policy.py) · [Saved estimates and scenarios](portfolio/targeting.json)
+
+### 4. Size the next experiment
+
+**Would an extra $20 per 1,000 eligible customers justify personalization?** Treat that as an illustrative target until the retailer confirms its incremental costs. At $40 per purchase, it means one extra purchase per 2,000 customers, a **0.05 percentage point** lift.
+
+Randomize fresh eligible customers 1:1 between the frozen T-learner and random selection. Email 20% within each arm. Estimate the random policy's baseline from [development counts](portfolio/campaign.json) using `0.8 × (101 / 17,090) + 0.2 × (224 / 17,055) = 0.7355%`. Compare 14-day purchase rates across **everyone assigned**, including uncontacted customers.
+
+| Target gain per 1,000 | Absolute lift | Customers per arm | Total customers |
+| ---: | ---: | ---: | ---: |
+| $10 | 0.025 pp | 1,865,000 | 3,730,000 |
+| **$20** | **0.050 pp** | **474,000** | **948,000** |
+| $40 | 0.100 pp | 123,000 | 246,000 |
+
+The [two-proportion calculation](src/causaliq/policy_power.py) assumes 80% power, two-sided 5% significance, independent customers and complete follow-up. It rounds each arm up to the next thousand. Run `make policy-power` to reproduce the table. [Tests](tests/unit/test_policy_power.py) check the rounded sizes against Statsmodels.
+
+The $20 scenario tests for a difference from zero when the true gain is $20. Proving the gain exceeds $20 would require a larger assumed effect and a separate design. The original paired holdout remains closed. If 948,000 fresh customers are unavailable, retain random selection or revisit the business target before launch. Freeze enrollment, the unsubscribe guardrail and the analysis rule in advance. Analyze once after full follow-up and compare the lower confidence bound with actual incremental costs.
 
 ## Other experiments and causal studies
 
